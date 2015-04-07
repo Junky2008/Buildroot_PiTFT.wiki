@@ -41,7 +41,12 @@ Then edit the Kconfig file and add under the configuration option TOUCHSCREEN_ST
 ### Settings
 Now enter the menuconfig `make menuconfig` and select the following settings:
 
-[]
+> Kernel -> Linux Kernel Extensions -> [X] fbtft patch<br>
+> Target packages -><br>
+>     Text editors and viewers -><br>
+>         [X] nano<br>
+>         [X]    optimize for size<br>
+
 
 build with the new settings and enter the Linux menuconfig `make Linux-menuconfig` and select the following settings:
 
