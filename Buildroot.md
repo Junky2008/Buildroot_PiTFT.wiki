@@ -15,17 +15,16 @@ Follow the instruction on the readme in the GitHub repository for the RaspberryP
 Now There are two patches and several settings to apply:
 
 ### fbtft
-First, exit the el32-buildroot directory and download the patch:
-> `wget -O v3-linux-add-fbtft-kernel-extension.patch https://patchwork.ozlabs.org/patch/425126/mbox/`
+First, exit the el32-buildroot directory and download the patch from this repository.
 
 Then, apply the patch:<br>
 > `cd el32-buildroot`<br>
 > `patch -p 1 < ../v3-linux-add-fbtft-kernel-extension.patch`
 
-The patch will have an error, this is quickly fixed by entering the directory `packages/video` and adding `x` to the `Config.in` file.
+The patch will have an error, this is quickly fixed by entering the directory `packages` and adding `source "package/fbtft/Config.in"` to the `Config.in` file, when editing this file, please keep the alphabetical order.
 
 ### stmpe_device
-Then the stmpe_device driver needs to be added, the file `dtmpe_device.c` can be downloaded from [`Notro`](https://github.com/notro/fbtft_tools/tree/master/stmpe_device).
+Then the stmpe_device driver needs to be added, the file `stmpe_device.c` can be downloaded from [`Notro`](https://github.com/notro/fbtft_tools/tree/master/stmpe_device) or from this repository.
 
 Place it in `output/build/Linux-rpi-3.6.y/drivers/input/touchscreen`
 
@@ -34,29 +33,89 @@ Then edit the Makefile and add the line `obj-$(CONFIG_TOUCHSCREEN_STMPE_DEVICE) 
 Then edit the Kconfig file and add under the configuration option TOUCHSCREEN_STMPE the following:
 
 > Config TOUCHSCREEN_STMPE_DEVICE<br>
-> a<br>
-> a<br>
-> a
+> tristate "stmpe_device driver<br>
+> depends on TOUCHSCREEN_STMPE<br>
+> help<br>
+>     say Y here to enable stmpe_device driver<br>
+><br>
+>     To compile this driver as a module, choose M here: the<br>
+>     module will be called stmpe_device
 
 ### Settings
 Now enter the menuconfig `make menuconfig` and select the following settings:
 
-> Kernel -> Linux Kernel Extensions -> [X] fbtft patch<br>
+> Kernel -><br>
+>     Linux Kernel Extensions -><br>
+>         [X] fbtft patch<br>
 > Target packages -><br>
->     Text editors and viewers -><br>
->         [X] nano<br>
->         [X]    optimize for size<br>
+>     System tools -><br>
+>         [X] module-init-tools<br>
+>     Graphic libraries and applications (graphic/text) -><br>
+>         [X] fbset<br>
+>         [X] fb-test-app<br>
+>     Hardware handling -><br>
+>         [X] evtest
+
+To add an X.org server, also select:
+
+>         [X] X.org X window System -><br>
+>             X11R7 Servers -><br>
+>                 [X] xorg-server<br>
+>                 X Window System server type [Modular X.org]<br>
+>             X11R7 Drivers -><br>
+>                 [X] xf86-input-keyboard<br>
+>                 [X] xf86-input-mouse<br>
+>                 [X] xf86-input-tslib<br>
+>                 [X] xf86-input-cirrus<br>
+>                 [X] xf86-input-fbdev<br>
+>                 [X] xf86-input-vesa<br>
+>         [X] Liberation (Free fonts)
 
 
-build with the new settings and enter the Linux menuconfig `make Linux-menuconfig` and select the following settings:
+build with the new settings(`make`) and enter the Linux menuconfig `make Linux-menuconfig` and select the following settings:
 
-[]
+> Device Drivers -><br>
+>     [X] I2C support<br>
+>     [X] SPI support -><br>
+>         [X] BCM2708 SPI controller driver (SPI0)<br>
+>     Multifunctional device drivers -><br>
+>         [X] Support STMicroelectronics STMPE<br>
+>         STMPE Interface Drivers -><br>
+>             [X] STMPE I2C Interface<br>
+>             [X] STMPE SPI Interface<br>
+>     [M] Support for small TFT LCD display modules -><br>
+>         [M] Module to for adding FBTFT devices<br>
+>     Input device support -><br>
+>         [X] Touchscreens -><br>
+>             [M] STMicroelectronics STMPE touchscreens<br>
+>             [M] stmpe_device driver
 
-Then build with the new settings and copy the rpi.img to a SDcard to be tested on the RaspberryPi.
+Then build with the new settings(`make`) and copy the rpi.img to a SDcard to be tested on the RaspberryPi.
 
 ## Testing
 On the RaspberryPi login with the username `root` with the password `root`. Then enable the fbtft driver by typing:
 > modprobe fbtft_device name=pitft rotate=90
+To test the screen, use the following command:
+> FRAMEBUFFER=/dev/fb1 fb_test_app
+Or if you have installed the X.org server:
+> FRAMEBUFFER=/dev/fb1 startx
 
 Then enable the touchscreen with:
-> modprobe stmpe_device cs=1 chip=stmpe610 blocks=gpio,ts irq-pullup irq-gpio=24 irq-base=150 []
+> modprobe stmpe_device cs=1 chip=stmpe610 blocks=gpio,ts irq-pullup irq-gpio=24 irq-base=150 sample-time=4 mod-12b=1 ref-sel=0 adc-freq=2 ave-ctrl=3 touch-det-delay=4 settling=2 fraction-z=7 i-drive=0
+
+To calibrate the touchscreen, run the `evtest` function and find the X and Y coordinates of the corners, I have choosen (`400`, `3650`, `3500`, `400`), where 400/3650 is left top and 3500/400 is right bottom. These value are guestimation.
+
+Then, on the Raspberry Pi create the file `/usr/share/X11/xorg.conf.d/99-calibration.conf` and add the following:
+
+> Section "InputClass"<br>
+>     Identifier "calibration"<br>
+>     MatchProduct "stmpe-ts"<br>
+>     Option "Calibration" "400 3650 3500 400"<br>
+>     Option "swapAxes" "on"<br>
+>     Option "InvertX" "on"<br>
+>     Option "InvertY" "on"<br>
+> EndSection
+
+Note that the swapAxes, InvertX and InvertY are used because I tilt the screen 90 degrees by using `rotate=90` when calling the `fbtft_device` module, If you rotate differently, some values may change.
+
+When this file is created and the X.org server is started on the PiTFT touchscreen, the full touchscreen should function.
