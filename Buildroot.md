@@ -101,8 +101,10 @@ Then build with the new settings(`make`) and copy the rpi.img to a SDcard to be 
 ## Testing
 On the RaspberryPi login with the username `root` with the password `root`. Then enable the fbtft driver by typing:
 > modprobe fbtft_device name=pitft rotate=90
+
 To test the screen, use the following command:
 > FRAMEBUFFER=/dev/fb1 fb_test_app
+
 Or if you have installed the X.org server:
 > FRAMEBUFFER=/dev/fb1 startx
 
