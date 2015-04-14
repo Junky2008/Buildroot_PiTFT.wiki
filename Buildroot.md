@@ -32,63 +32,69 @@ Then edit the Makefile and add the line `obj-$(CONFIG_TOUCHSCREEN_STMPE_DEVICE) 
 
 Then edit the Kconfig file and add under the configuration option TOUCHSCREEN_STMPE the following:
 
-> Config TOUCHSCREEN_STMPE_DEVICE<br>
-> tristate "stmpe_device driver<br>
-> depends on TOUCHSCREEN_STMPE<br>
-> help<br>
->     say Y here to enable stmpe_device driver<br>
-> <br>
->     To compile this driver as a module, choose M here: the<br>
->     module will be called stmpe_device
+>     Config TOUCHSCREEN_STMPE_DEVICE
+>     tristate "stmpe_device driver
+>     depends on TOUCHSCREEN_STMPE
+>     help
+>         say Y here to enable stmpe_device driver
+>     
+>         To compile this driver as a module, choose M here: the
+>         module will be called stmpe_device
 
 ### Settings
 Now enter the menuconfig `make menuconfig` and select the following settings:
 
-> Kernel -><br>
->     Linux Kernel Extensions -><br>
->         [X] fbtft patch<br>
-> Target packages -><br>
->     System tools -><br>
->         [X] module-init-tools<br>
->     Graphic libraries and applications (graphic/text) -><br>
->         [X] fbset<br>
->         [X] fb-test-app<br>
->     Hardware handling -><br>
->         [X] evtest
+>     Kernel ->
+>         Linux Kernel Extensions ->
+>             [X] fbtft patch
+>     Target packages ->
+>         System tools ->
+>             [X] module-init-tools
+>         Graphic libraries and applications (graphic/text) ->
+>             [X] fbset
+>             [X] fb-test-app
+>         Hardware handling ->
+>             [X] evtest
 
 To add an X.org server, also select:
 
->         [X] X.org X window System -><br>
->             X11R7 Servers -><br>
->                 [X] xorg-server<br>
->                 X Window System server type [Modular X.org]<br>
->             X11R7 Drivers -><br>
->                 [X] xf86-input-keyboard<br>
->                 [X] xf86-input-mouse<br>
->                 [X] xf86-input-tslib<br>
->                 [X] xf86-input-cirrus<br>
->                 [X] xf86-input-fbdev<br>
->                 [X] xf86-input-vesa<br>
+>         [X] X.org X window System ->
+>             X11R7 Servers ->
+>                 [X] xorg-server
+>                 X Window System server type [Modular X.org]
+>             X11R7 Drivers ->
+>                 [X] xf86-input-keyboard
+>                 [X] xf86-input-mouse
+>                 [X] xf86-input-tslib
+>                 [X] xf86-input-cirrus
+>                 [X] xf86-input-fbdev
+>                 [X] xf86-input-vesa
+>             X11R7 Applications ->
+>                 [X] xclock
+>                 [X] xinit
+>                 [X] xkill
+>                 [X] xset
 >         [X] Liberation (Free fonts)
+>         [X] xterm
 
 
 build with the new settings(`make`) and enter the Linux menuconfig `make Linux-menuconfig` and select the following settings:
 
-> Device Drivers -><br>
->     [X] I2C support<br>
->     [X] SPI support -><br>
->         [X] BCM2708 SPI controller driver (SPI0)<br>
->     Multifunctional device drivers -><br>
->         [X] Support STMicroelectronics STMPE<br>
->         STMPE Interface Drivers -><br>
->             [X] STMPE I2C Interface<br>
->             [X] STMPE SPI Interface<br>
->     [M] Support for small TFT LCD display modules -><br>
->         [M] Module to for adding FBTFT devices<br>
->     Input device support -><br>
->         [X] Touchscreens -><br>
->             [M] STMicroelectronics STMPE touchscreens<br>
->             [M] stmpe_device driver
+>     Device Drivers ->
+>         [X] I2C support
+>         [X] SPI support ->
+>             [X] BCM2708 SPI controller driver (SPI0)
+>         Multifunctional device drivers ->
+>             [X] Support STMicroelectronics STMPE
+>             STMPE Interface Drivers ->
+>                 [X] STMPE I2C Interface
+>                 [X] STMPE SPI Interface
+>         [M] Support for small TFT LCD display modules ->
+>             [M] Module to for adding FBTFT devices
+>         Input device support ->
+>             [X] Touchscreens ->
+>                 [M] STMicroelectronics STMPE touchscreens
+>                 [M] stmpe_device driver
 
 Then build with the new settings(`make`) and copy the rpi.img to a SDcard to be tested on the RaspberryPi.
 
@@ -107,14 +113,14 @@ To calibrate the touchscreen, run the `evtest` function and find the X and Y coo
 
 Then, on the Raspberry Pi create the file `/usr/share/X11/xorg.conf.d/99-calibration.conf` and add the following:
 
-> Section "InputClass"<br>
->     Identifier "calibration"<br>
->     MatchProduct "stmpe-ts"<br>
->     Option "Calibration" "400 3650 3500 400"<br>
->     Option "swapAxes" "on"<br>
->     Option "InvertX" "on"<br>
->     Option "InvertY" "on"<br>
-> EndSection
+>     Section "InputClass"<br>
+>         Identifier "calibration"<br>
+>         MatchProduct "stmpe-ts"<br>
+>         Option "Calibration" "400 3650 3500 400"<br>
+>         Option "swapAxes" "on"<br>
+>         Option "InvertX" "on"<br>
+>         Option "InvertY" "on"<br>
+>     EndSection
 
 Note that the swapAxes, InvertX and InvertY are used because I tilt the screen 90 degrees by using `rotate=90` when calling the `fbtft_device` module, If you rotate differently, some values may change.
 
