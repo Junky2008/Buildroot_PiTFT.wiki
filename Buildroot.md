@@ -37,7 +37,7 @@ Then edit the Kconfig file and add under the configuration option TOUCHSCREEN_ST
 > depends on TOUCHSCREEN_STMPE<br>
 > help<br>
 >     say Y here to enable stmpe_device driver<br>
-><br>
+> <br>
 >     To compile this driver as a module, choose M here: the<br>
 >     module will be called stmpe_device
 
