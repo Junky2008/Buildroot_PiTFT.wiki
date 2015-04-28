@@ -115,13 +115,13 @@ To calibrate the touchscreen, run the `evtest` function and find the X and Y coo
 
 Then, on the Raspberry Pi create the file `/usr/share/X11/xorg.conf.d/99-calibration.conf` and add the following:
 
->     Section "InputClass"<br>
->         Identifier "calibration"<br>
->         MatchProduct "stmpe-ts"<br>
->         Option "Calibration" "400 3650 3500 400"<br>
->         Option "swapAxes" "on"<br>
->         Option "InvertX" "on"<br>
->         Option "InvertY" "on"<br>
+>     Section "InputClass"
+>         Identifier "calibration"
+>         MatchProduct "stmpe-ts"
+>         Option "Calibration" "400 3650 3500 400"
+>         Option "swapAxes" "on"
+>         Option "InvertX" "on"
+>         Option "InvertY" "on"
 >     EndSection
 
 Note that the swapAxes, InvertX and InvertY are used because I tilt the screen 90 degrees by using `rotate=90` when calling the `fbtft_device` module, If you rotate differently, some values may change.
