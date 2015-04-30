@@ -23,6 +23,13 @@ Then, apply the patch:<br>
 
 The patch will have an error, this is quickly fixed by entering the directory `packages` and adding `source "package/fbtft/Config.in"` to the `Config.in` file, when editing this file, please keep the alphabetical order.
 
+### stmpe-ts
+The stmpe-ts driver included in the linux-rpi-3.6.y is old and outdated, to fix this, I got the newest from the adafruit repository and merged it with the current.
+
+Download the new stmpe-ts.c file from this repository and copy it over the file `el32-buildroot/output/build/linux-rpi-3.6.y/drivers/input/touchscreen/stmpe-ts.c`
+
+This adds the `click` feature to the touchscreen.
+
 ### stmpe_device
 Then the stmpe_device driver needs to be added, the file `stmpe_device.c` can be downloaded from [`Notro`](https://github.com/notro/fbtft_tools/tree/master/stmpe_device) or from this repository.
 
