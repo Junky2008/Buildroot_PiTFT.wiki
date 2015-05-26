@@ -98,6 +98,7 @@ build with the new settings(`make`) and enter the Linux menuconfig `make Linux-m
 >                 [X] STMPE SPI Interface
 >         [M] Support for small TFT LCD display modules ->
 >             [M] Module to for adding FBTFT devices
+>             [M] <it is useful to check every option available, sometimes the modprobe will not work otherwise>
 >         Input device support ->
 >             [X] Touchscreens ->
 >                 [M] STMicroelectronics STMPE touchscreens
